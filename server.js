@@ -68,6 +68,23 @@ app.get('/health', async (req, res) => {
   }
 });
 
+app.get('/moviesOfYear', async (req, res) => {
+  try {
+    const yearParam = parseInt(req.query.year, 10);
+    if (!Number.isFinite(yearParam)) {
+      return res.status(400).json({ error: 'Invalid or missing year parameter' });
+    }
+
+    const collection = await connectToMongoDB();
+    const filter = { year: yearParam };
+    const movies = await collection.find(filter).toArray();
+    res.json(movies);
+  } catch (error) {
+    console.error('Error fetching movies by year:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 process.on('SIGINT', async () => {
   try {
     if (mongoClient) await mongoClient.close();
